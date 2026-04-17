@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gather × Yelp | AI Research Results Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --mars-blue: #003DA5;
+  --mars-red: #C8102E;
+  --teal: #0ABAB5;
+  --deep: #0A1E33;
+  --gold: #F5A623;
+  --coral: #FF6B6B;
+  --violet: #7C5CFC;
+  --surface: #F4F5F7;
+  --card: #FFFFFF;
+  --text: #0F1A2A;
+  --text2: #556377;
+  --border: rgba(15,26,42,0.07);
+  --sh: 0 1px 3px rgba(0,0,0,0.04), 0 4px 24px rgba(0,0,0,0.06);
+  --sh-hover: 0 4px 32px rgba(0,0,0,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--card);-webkit-font-smoothing:antialiased;}
+
+/* ═══ HERO ═══ */
+.hero{
+  min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;
+  background:var(--deep);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 55% 55% at 75% 25%, rgba(200,16,46,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 50% at 25% 75%, rgba(10,186,181,0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 30% 30% at 50% 50%, rgba(124,92,252,0.06) 0%, transparent 50%);
+}
+.hero-grid-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 60% 60% at 50% 50%, black 10%, transparent 80%);
+}
+.hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:140px 48px 100px;width:100%;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.07);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:100px;
+  padding:7px 18px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.8);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:28px;
+  animation:fadeUp .7s ease both;
+}
+.hero-badge .dot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.5);}}
+.hero h1{
+  font-family:'Fraunces',serif;font-size:clamp(38px,5.2vw,68px);font-weight:700;
+  line-height:1.08;color:#fff;max-width:800px;margin-bottom:20px;
+  animation:fadeUp .7s ease .1s both;
+}
+.hero h1 em{font-style:italic;color:var(--teal);}
+.hero-sub{font-size:18px;line-height:1.65;color:rgba(255,255,255,0.6);max-width:540px;margin-bottom:44px;animation:fadeUp .7s ease .2s both;}
+.hero-stats{display:flex;gap:44px;animation:fadeUp .7s ease .3s both;}
+.hero-stat .num{font-family:'Fraunces',serif;font-size:34px;font-weight:700;color:#fff;}
+.hero-stat .lbl{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px;letter-spacing:.3px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══ SECTIONS ═══ */
+section{padding:88px 48px;}
+.container{max-width:1200px;margin:0 auto;}
+.s-label{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--teal);margin-bottom:10px;}
+.s-title{font-family:'Fraunces',serif;font-size:clamp(26px,3.2vw,40px);font-weight:700;line-height:1.15;margin-bottom:12px;}
+.s-desc{font-size:16px;line-height:1.65;color:var(--text2);max-width:600px;margin-bottom:48px;}
+
+/* ═══ STUDY SECTIONS ═══ */
+.study-section{border-bottom:1px solid var(--border);}
+.study-section:nth-child(odd){background:var(--surface);}
+.study-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:36px;}
+.study-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.study-header h2{font-family:'Fraunces',serif;font-size:28px;font-weight:700;line-height:1.2;}
+.study-header .study-tag{font-size:12px;font-weight:600;color:var(--teal);letter-spacing:.5px;margin-top:4px;}
+.study-intro{font-size:15px;line-height:1.7;color:var(--text2);max-width:700px;margin-bottom:40px;}
+
+/* ═══ DATA CARDS & GRIDS ═══ */
+.data-grid{display:grid;gap:24px;}
+.data-grid.g2{grid-template-columns:1fr 1fr;}
+.data-grid.g3{grid-template-columns:1fr 1fr 1fr;}
+.data-grid.g4{grid-template-columns:1fr 1fr 1fr 1fr;}
+
+.card{
+  background:var(--card);border-radius:16px;padding:28px 24px;
+  border:1px solid var(--border);transition:transform .3s, box-shadow .3s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh-hover);}
+.card-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);opacity:.6;margin-bottom:12px;}
+.card h4{font-size:15px;font-weight:600;margin-bottom:4px;}
+
+/* chart containers */
+.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;}
+.chart-wrap canvas{width:100%!important;height:100%!important;}
+.chart-wrap-sq{position:relative;width:100%;aspect-ratio:1/1;}
+.chart-wrap-sq canvas{width:100%!important;height:100%!important;}
+
+/* KPI row */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+.kpi{background:var(--card);border-radius:12px;padding:20px;border:1px solid var(--border);text-align:center;}
+.kpi .val{font-family:'Fraunces',serif;font-size:28px;font-weight:700;}
+.kpi .lbl{font-size:11px;color:var(--text2);margin-top:2px;letter-spacing:.3px;}
+
+/* Verbatim quotes */
+.verbatim-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;}
+.verbatim{
+  background:var(--card);border-radius:12px;padding:20px 22px;
+  border-left:3px solid var(--teal);border-top:1px solid var(--border);
+  border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  font-size:14px;line-height:1.6;color:var(--text);font-style:italic;
+}
+.verbatim .v-meta{font-style:normal;font-size:11px;color:var(--text2);margin-top:8px;font-weight:600;}
+
+/* Perceptual map */
+.perceptual-map{
+  position:relative;width:100%;aspect-ratio:1.4/1;
+  background:var(--card);border-radius:16px;border:1px solid var(--border);
+  overflow:hidden;
+}
+.pm-axis-x,.pm-axis-y{position:absolute;background:var(--border);}
+.pm-axis-x{width:80%;height:1px;top:50%;left:10%;}
+.pm-axis-y{width:1px;height:80%;top:10%;left:50%;}
+.pm-label{position:absolute;font-size:10px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;}
+.pm-label.top{top:6%;left:50%;transform:translateX(-50%);}
+.pm-label.bottom{bottom:6%;left:50%;transform:translateX(-50%);}
+.pm-label.left{left:4%;top:50%;transform:translateY(-50%) rotate(-90deg);}
+.pm-label.right{right:4%;top:50%;transform:translateY(-50%) rotate(90deg);}
+.pm-dot{
+  position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#fff;cursor:default;
+  transition:transform .3s;
+}
+.pm-dot:hover{transform:scale(1.15);}
+.pm-dot-label{
+  position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:10px;font-weight:600;color:var(--text);
+}
+
+/* Occasion heatmap */
+.heatmap-table{width:100%;border-collapse:separate;border-spacing:3px;margin-top:16px;}
+.heatmap-table th{font-size:10px;font-weight:600;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;padding:8px 6px;text-align:center;}
+.heatmap-table th:first-child{text-align:left;}
+.heatmap-table td{text-align:center;padding:10px 6px;border-radius:8px;font-size:12px;font-weight:600;color:#fff;min-width:60px;}
+.heatmap-table td:first-child{text-align:left;color:var(--text);font-weight:500;background:transparent!important;font-size:13px;}
+
+/* Bar list */
+.bar-list{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+.bar-item{display:flex;align-items:center;gap:12px;}
+.bar-item .bar-label{font-size:13px;font-weight:500;width:140px;flex-shrink:0;text-align:right;}
+.bar-track{flex:1;height:24px;background:var(--surface);border-radius:6px;overflow:hidden;position:relative;}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:#fff;transition:width 1s ease;}
+
+/* Segment tags */
+.seg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.seg-tag{font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;background:rgba(10,186,181,0.08);color:var(--teal);border:1px solid rgba(10,186,181,0.15);}
+
+/* ═══ ADVANTAGE ═══ */
+.adv-section{background:var(--deep);color:#fff;position:relative;overflow:hidden;}
+.adv-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 50% at 80% 50%, rgba(10,186,181,0.06) 0%, transparent 70%);}
+.adv-section .s-title{color:#fff;}
+.adv-section .s-desc{color:rgba(255,255,255,0.55);}
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;position:relative;}
+.adv-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:28px 24px;backdrop-filter:blur(8px);transition:background .3s,border-color .3s;}
+.adv-card:hover{background:rgba(255,255,255,0.07);border-color:rgba(10,186,181,0.25);}
+.adv-card .adv-n{font-family:'Fraunces',serif;font-size:28px;font-weight:700;color:var(--teal);margin-bottom:10px;}
+.adv-card h4{font-size:15px;font-weight:600;margin-bottom:6px;}
+.adv-card p{font-size:13px;line-height:1.6;color:rgba(255,255,255,0.5);}
+
+/* ═══ CTA ═══ */
+.cta{text-align:center;padding:88px 48px;background:var(--surface);}
+.cta .s-title{max-width:550px;margin:0 auto 12px;}
+.cta .s-desc{max-width:440px;margin:0 auto 36px;}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--mars-blue),var(--teal));
+  color:#fff;font-size:15px;font-weight:600;padding:14px 32px;
+  border-radius:100px;text-decoration:none;border:none;cursor:pointer;
+  font-family:inherit;transition:transform .3s,box-shadow .3s;
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,61,165,0.25);}
+.cta-btn svg{width:16px;height:16px;}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px){
+  section{padding:64px 20px;}
+  .hero-inner{padding:100px 20px 60px;}
+  .data-grid.g2,.data-grid.g3,.data-grid.g4{grid-template-columns:1fr;}
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .verbatim-grid{grid-template-columns:1fr;}
+  .adv-grid{grid-template-columns:1fr;}
+  .hero-stats{flex-wrap:wrap;gap:28px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span> Yelp Consumer Marketing · Research Preview</div>
+    <h1>What <em>real results</em> look like from Gather</h1>
+    <p class="hero-sub">These are synthetic results generated to preview the kind of insight, depth, and deliverables Gather produces for Yelp — understanding how consumers discover, trust, and decide on local businesses through your platform, all within 7 days.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">5 studies</div><div class="lbl">Scoped for Yelp</div></div>
+      <div class="hero-stat"><div class="num">n=300–500</div><div class="lbl">Per study</div></div>
+      <div class="hero-stat"><div class="num">7 days</div><div class="lbl">Kick-off to delivery</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STUDY 1: CONCEPT TESTING — NEW FEATURES & MESSAGING
+     ═══════════════════════════════════════════════════ -->
+<section class="study-section" style="background:var(--surface);">
+  <div class="container">
+    <div class="study-header">
+      <div class="study-icon" style="background:rgba(0,61,165,0.08);">🧪</div>
+      <div>
+        <h2>Feature & Messaging Concept Test</h2>
+        <div class="study-tag">New Product Feature Validation · n=347 · 4 Concepts Tested</div>
+      </div>
+    </div>
+    <p class="study-intro">Four potential Yelp product concepts were evaluated via adaptive conversational testing. Respondents — active local-search consumers — engaged in dialogue about initial reactions, willingness to pay, feature expectations, and how each concept compares to what they currently use on Google Maps, TripAdvisor, and the existing Yelp app.</p>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi"><div class="val" style="color:var(--mars-blue);">76%</div><div class="lbl">Top Concept Appeal</div></div>
+      <div class="kpi"><div class="val" style="color:var(--teal);">4.1/5</div><div class="lbl">Avg. Adoption Intent</div></div>
+      <div class="kpi"><div class="val" style="color:var(--gold);">58%</div><div class="lbl">Would Use Weekly</div></div>
+      <div class="kpi"><div class="val" style="color:var(--coral);">3,182</div><div class="lbl">Verbatim Responses</div></div>
+    </div>
+
+    <div class="data-grid g2">
+      <!-- Concept Scorecard Chart -->
+      <div class="card">
+        <div class="card-label">Concept Scorecard</div>
+        <div class="chart-wrap"><canvas id="c1_concept"></canvas></div>
+      </div>
+      <!-- Adoption Intent by Concept -->
+      <div class="card">
+        <div class="card-label">Adoption Intent Distribution</div>
+        <div class="chart-wrap"><canvas id="c1_intent"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Barrier Analysis -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-label">Top Adoption Barriers (% of Respondents Citing)</div>
+      <div class="bar-list">
+        <div class="bar-item"><span class="bar-label">Privacy concerns</span><div class="bar-track"><div class="bar-fill" style="width:43%;background:var(--mars-red);">43%</div></div></div>
+        <div class="bar-item"><span class="bar-label">Already use Google</span><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--coral);">38%</div></div></div>
+        <div class="bar-item"><span class="bar-label">Don't trust AI recs</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--gold);">31%</div></div></div>
+        <div class="bar-item"><span class="bar-label">Subscription fatigue</span><div class="bar-track"><div class="bar-fill" style="width:24%;background:var(--teal);">24%</div></div></div>
+        <div class="bar-item"><span class="bar-label">Prefer word of mouth</span><div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--violet);">17%</div></div></div>
+      </div>
+    </div>
+
+    <!-- Verbatims -->
+    <div class="verbatim-grid">
+      <div class="verbatim">"An AI concierge that knows what I like? I'd actually go back to Yelp for that. Right now I just use Google Maps because it's already open."<div class="v-meta">— Female, 32, Concept A: AI Concierge</div></div>
+      <div class="verbatim">"I love the idea of seeing a live wait time before I drive 20 minutes to a restaurant. That alone would make me open Yelp every weekend."<div class="v-meta">— Male, 28, Concept B: Real-Time Intel</div></div>
+      <div class="verbatim">"Yelp Plus at $4.99/month? Maybe. At $9.99 no way. I'm already paying for too many subscriptions and I can get reviews for free."<div class="v-meta">— Female, 41, Concept C: Yelp Plus</div></div>
+      <div class="verbatim">"The group planning feature is genius. Trying to pick a restaurant with 6 friends via text is a nightmare. But I'd need my friends to have Yelp too."<div class="v-meta">— Male, 26, Concept D: Group Planner</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STUDY 2: BRAND SENTIMENT & COMPETITIVE TRACKING
+     ═══════════════════════════════════════════════════ -->
+<section class="study-section">
+  <div class="container">
+    <div class="study-header">
+      <div class="study-icon" style="background:rgba(200,16,46,0.08);">💬</div>
+      <div>
+        <h2>Brand Sentiment & Competitive Tracker</h2>
+        <div class="study-tag">Platform Perception & Equity · n=489 · 7 Platforms Tracked</div>
+      </div>
+    </div>
+    <p class="study-intro">Consumers described their relationships with Yelp, Google Maps, TripAdvisor, OpenTable, The Infatuation, Resy, and Apple Maps through projective exercises, spontaneous word association, and competitive trade-off scenarios. Sentiment was scored and themed at the response level.</p>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="val" style="color:var(--teal);">+31</div><div class="lbl">Yelp Net Sentiment</div></div>
+      <div class="kpi"><div class="val" style="color:var(--mars-blue);">+54</div><div class="lbl">Google Maps Net Sent.</div></div>
+      <div class="kpi"><div class="val" style="color:var(--gold);">+18</div><div class="lbl">TripAdvisor Net Sent.</div></div>
+      <div class="kpi"><div class="val" style="color:var(--coral);">3.4×</div><div class="lbl">Richer vs. Survey Data</div></div>
+    </div>
+
+    <div class="data-grid g2">
+      <!-- Perceptual Map -->
+      <div class="card">
+        <div class="card-label">Perceptual Map — Local Discovery Platforms</div>
+        <div class="perceptual-map" id="percMap">
+          <div class="pm-axis-x"></div>
+          <div class="pm-axis-y"></div>
+          <div class="pm-label top">Curated</div>
+          <div class="pm-label bottom">Utility / Functional</div>
+          <div class="pm-label left">Niche / Expert</div>
+          <div class="pm-label right">Mass / Mainstream</div>
+        </div>
+      </div>
+      <!-- Emotional Territory -->
+      <div class="card">
+        <div class="card-label">Emotional Territory Ownership</div>
+        <div class="chart-wrap"><canvas id="c2_emotion"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Sentiment Over Time -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-label">Sentiment Trend — Quarterly Narrative Shift (Indexed)</div>
+      <div class="chart-wrap"><canvas id="c2_trend"></canvas></div>
+    </div>
+
+    <div class="verbatim-grid">
+      <div class="verbatim">"Yelp is the place I go when I actually care about the decision. Google is for 'nearest coffee shop.' Yelp is for 'best birthday dinner.'"<div class="v-meta">— Female, 35, Spontaneous Association</div></div>
+      <div class="verbatim">"If Yelp were a person, it would be that friend who's really opinionated about restaurants — sometimes annoying, but usually right."<div class="v-meta">— Male, 29, Brand Personification</div></div>
+      <div class="verbatim">"I stopped trusting Yelp reviews a couple years ago when I noticed sponsored results always showing up first. Google feels more neutral even though I know it's probably not."<div class="v-meta">— Female, 43, Trust Exercise</div></div>
+      <div class="verbatim">"The Infatuation actually tells me what to order. Yelp gives me 2,000 opinions and leaves me more confused than when I started."<div class="v-meta">— Male, 24, Competitive Trade-off</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STUDY 3: OCCASION & USAGE MAPPING
+     ═══════════════════════════════════════════════════ -->
+<section class="study-section" style="background:var(--surface);">
+  <div class="container">
+    <div class="study-header">
+      <div class="study-icon" style="background:rgba(245,166,35,0.08);">🗺️</div>
+      <div>
+        <h2>Search Occasion & Usage Mapping</h2>
+        <div class="study-tag">Demand Space Discovery · n=412 · 1,389 Search Occasions Captured</div>
+      </div>
+    </div>
+    <p class="study-intro">Respondents walked through recent real local-search moments in dialogue form. Our AI moderator probed on context, urgency, platform choice, alternatives considered, and satisfaction — surfacing 12 distinct demand spaces for local discovery, including 3 emergent occasions where Yelp is underrepresented.</p>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="val" style="color:var(--gold);">12</div><div class="lbl">Demand Spaces Identified</div></div>
+      <div class="kpi"><div class="val" style="color:var(--teal);">3 new</div><div class="lbl">Emergent Occasions</div></div>
+      <div class="kpi"><div class="val" style="color:var(--mars-blue);">37%</div><div class="lbl">Yelp Default for High-Stakes</div></div>
+      <div class="kpi"><div class="val" style="color:var(--coral);">1,389</div><div class="lbl">Moments Captured</div></div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="card">
+      <div class="card-label">Local Search Occasion Heatmap — Platform Choice × Occasion Type</div>
+      <table class="heatmap-table" id="heatmap"></table>
+    </div>
+
+    <!-- Demand Space Chart -->
+    <div class="data-grid g2" style="margin-top:24px;">
+      <div class="card">
+        <div class="card-label">Top Demand Spaces by Frequency</div>
+        <div class="chart-wrap"><canvas id="c3_demand"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Whitespace Opportunities</div>
+        <div style="margin-top:8px;">
+          <div style="background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);border-radius:12px;padding:16px 18px;margin-bottom:12px;">
+            <h4 style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:4px;">🔥 "Last-Minute Date Rescue"</h4>
+            <p style="font-size:13px;line-height:1.55;color:var(--text2);">Friday 5–7pm, high-stakes, time-pressured search for impressive restaurants with availability. Users default to OpenTable/Resy because Yelp doesn't show real-time availability. <strong>Yelp is chosen only 14% of the time in this moment.</strong></p>
+          </div>
+          <div style="background:rgba(10,186,181,0.06);border:1px solid rgba(10,186,181,0.15);border-radius:12px;padding:16px 18px;margin-bottom:12px;">
+            <h4 style="font-size:14px;font-weight:700;color:var(--teal);margin-bottom:4px;">⚡ "New Neighborhood Explorer"</h4>
+            <p style="font-size:13px;line-height:1.55;color:var(--text2);">Post-move or visiting friends in a new area. Users want curated "best of" lists, not infinite scroll. Currently served by The Infatuation and Instagram geo-tags. <strong>Yelp has strong data but no editorial layer for this moment.</strong></p>
+          </div>
+          <div style="background:rgba(124,92,252,0.06);border:1px solid rgba(124,92,252,0.15);border-radius:12px;padding:16px 18px;">
+            <h4 style="font-size:14px;font-weight:700;color:var(--violet);margin-bottom:4px;">🛠️ "Home Services Vetting"</h4>
+            <p style="font-size:13px;line-height:1.55;color:var(--text2);">High-anxiety searches for plumbers, electricians, contractors. Trust and verification matter more than volume of reviews. Yelp has strong permission but loses to Angi and NextDoor on perceived vetting. <strong>Represents 23% of Yelp's total high-intent searches.</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verbatim-grid">
+      <div class="verbatim">"When I need a plumber at 9pm on a Sunday, I'm not scrolling through 200 Yelp reviews. I go to NextDoor because my neighbor already vetted someone. Yelp needs a 'verified and available now' filter."<div class="v-meta">— Male, 38, Home Services Occasion</div></div>
+      <div class="verbatim">"I just moved to Austin and the Yelp results feel like a firehose. I don't want the 4,000 highest-rated tacos — I want someone to tell me the 5 you actually have to try."<div class="v-meta">— Female, 27, New Neighborhood Occasion</div></div>
+      <div class="verbatim">"For date night, I go straight to Resy because I know I can book instantly. If Yelp showed me real-time tables I'd probably never leave the app."<div class="v-meta">— Male, 31, Date Night Occasion</div></div>
+      <div class="verbatim">"Saturday morning 'what should we do' searching is when I love Yelp the most. It's browsing mode, not buying mode, and that's where the reviews really shine."<div class="v-meta">— Female, 34, Weekend Browsing Occasion</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STUDY 4: GEN Z LOCAL DISCOVERY BEHAVIOR
+     ═══════════════════════════════════════════════════ -->
+<section class="study-section">
+  <div class="container">
+    <div class="study-header">
+      <div class="study-icon" style="background:rgba(10,186,181,0.08);">⚡</div>
+      <div>
+        <h2>Gen Z & Local Discovery Behavior</h2>
+        <div class="study-tag">Next-Gen Platform Preferences · n=338 · Ages 18–27</div>
+      </div>
+    </div>
+    <p class="study-intro">Mobile-first conversational interviews designed to mirror texting culture. 3× higher completion rate than traditional surveys in this demographic. Respondents engaged with platform comparison exercises, social media discovery mapping, and scenario-based choice simulations pitting Yelp against TikTok, Instagram, and Google Maps.</p>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="val" style="color:var(--teal);">91%</div><div class="lbl">Completion Rate</div></div>
+      <div class="kpi"><div class="val" style="color:var(--violet);">17.8 min</div><div class="lbl">Avg. Engagement</div></div>
+      <div class="kpi"><div class="val" style="color:var(--gold);">72%</div><div class="lbl">Discover via Social</div></div>
+      <div class="kpi"><div class="val" style="color:var(--mars-red);">23%</div><div class="lbl">Use Yelp Monthly</div></div>
+    </div>
+
+    <div class="data-grid g2">
+      <div class="card">
+        <div class="card-label">Local Business Discovery Channels — Gen Z</div>
+        <div class="chart-wrap"><canvas id="c4_discovery"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Platform Trust × Usage Frequency</div>
+        <div class="chart-wrap"><canvas id="c4_trust"></canvas></div>
+      </div>
+    </div>
+
+    <div class="data-grid g2" style="margin-top:24px;">
+      <div class="card">
+        <div class="card-label">Gen Z Platform Affinity Index</div>
+        <div class="bar-list" style="margin-top:0;">
+          <div class="bar-item"><span class="bar-label">Google Maps</span><div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--teal);">87</div></div></div>
+          <div class="bar-item"><span class="bar-label">TikTok</span><div class="bar-track"><div class="bar-fill" style="width:79%;background:var(--teal);">79</div></div></div>
+          <div class="bar-item"><span class="bar-label">Instagram</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:var(--mars-blue);">74</div></div></div>
+          <div class="bar-item"><span class="bar-label">Yelp</span><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--gold);">48</div></div></div>
+          <div class="bar-item"><span class="bar-label">TripAdvisor</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--text2);">31</div></div></div>
+          <div class="bar-item"><span class="bar-label">Resy / OpenTable</span><div class="bar-track"><div class="bar-fill" style="width:27%;background:var(--text2);">27</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">What Gen Z Says About Yelp</div>
+        <div class="seg-row" style="margin-top:0;margin-bottom:16px;">
+          <span class="seg-tag">Reliable</span>
+          <span class="seg-tag">Comprehensive</span>
+          <span class="seg-tag">Detailed Reviews</span>
+          <span class="seg-tag" style="background:rgba(200,16,46,0.08);color:var(--mars-red);border-color:rgba(200,16,46,0.15);">Feels Outdated</span>
+          <span class="seg-tag" style="background:rgba(200,16,46,0.08);color:var(--mars-red);border-color:rgba(200,16,46,0.15);">My Parents' App</span>
+        </div>
+        <div class="verbatim" style="margin-bottom:10px;">"Yelp has better data than TikTok obviously, but TikTok shows me the vibe of a place in 15 seconds. Yelp makes me read a novel to figure out if a restaurant is cute or not."<div class="v-meta">— Female, 21</div></div>
+        <div class="verbatim">"I literally found my dentist on TikTok. My mom was horrified. But the video had 500K views and the comments were all saying the same thing — she's amazing and gentle. That's more convincing than 50 Yelp reviews."<div class="v-meta">— Female, 23</div></div>
+      </div>
+    </div>
+
+    <div class="verbatim-grid">
+      <div class="verbatim">"If Yelp had short video reviews like TikTok — 30-second clips of the food, the ambiance — I'd probably use it every day. Written reviews feel like homework."<div class="v-meta">— Male, 20, Content Format Exercise</div></div>
+      <div class="verbatim">"I check Yelp for the photos. I don't even read the reviews anymore. If the photos look good and it's 4+ stars, I'm going."<div class="v-meta">— Male, 25, Decision Journey Mapping</div></div>
+      <div class="verbatim">"Google Maps is where I end up because it's embedded in everything. Yelp is where I'd go if I had more time. It's the 'when I care' app."<div class="v-meta">— Female, 22, Platform Hierarchy Exercise</div></div>
+      <div class="verbatim">"Nobody my age writes Yelp reviews. We post TikToks or Instagram Stories. So the reviews skew older which makes the recommendations feel not-for-me."<div class="v-meta">— Male, 19, Contributor Motivation Probe</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STUDY 5: REVIEW TRUST & AUTHENTICITY DEEP DIVE
+     ═══════════════════════════════════════════════════ -->
+<section class="study-section" style="background:var(--surface);">
+  <div class="container">
+    <div class="study-header">
+      <div class="study-icon" style="background:rgba(124,92,252,0.08);">🛡️</div>
+      <div>
+        <h2>Review Trust & Authenticity Deep Dive</h2>
+        <div class="study-tag">Trust Architecture & Fraud Perception · n=453 · 4 Trust Personas Identified</div>
+      </div>
+    </div>
+    <p class="study-intro">Review authenticity is Yelp's existential strategic asset. Consumers engaged in 20+ minute conversations about how they evaluate review credibility, what triggers suspicion, how trust transfers from reviews to purchase decisions, and how Yelp's recommendation filter is perceived versus competitors' review ecosystems on Google, Amazon, and TripAdvisor.</p>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="val" style="color:var(--violet);">4</div><div class="lbl">Trust Personas</div></div>
+      <div class="kpi"><div class="val" style="color:var(--teal);">21 min</div><div class="lbl">Avg. Conversation</div></div>
+      <div class="kpi"><div class="val" style="color:var(--gold);">64%</div><div class="lbl">Suspect Fake Reviews</div></div>
+      <div class="kpi"><div class="val" style="color:var(--mars-red);">#1</div><div class="lbl">Yelp Trust Rank (vs. Google)</div></div>
+    </div>
+
+    <div class="data-grid g2">
+      <div class="card">
+        <div class="card-label">Review Trust Index — Platform Comparison</div>
+        <div class="chart-wrap"><canvas id="c5_trust"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Consumer Trust Personas</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:rgba(124,92,252,0.06);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:700;color:var(--violet);margin-bottom:4px;">🔬 Forensic Readers (26%)</div>
+            <p style="font-size:12px;line-height:1.5;color:var(--text2);">Read 10+ reviews before deciding. Look for patterns, check dates, spot fake language. Over-index on Yelp because of detail-rich reviews. Highest LTV segment.</p>
+          </div>
+          <div style="background:rgba(10,186,181,0.06);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:4px;">⭐ Star Glancers (34%)</div>
+            <p style="font-size:12px;line-height:1.5;color:var(--text2);">Look at star rating, review count, and maybe top photo. Rarely read full reviews. Default to Google because it's faster. Yelp's richness is invisible to them.</p>
+          </div>
+          <div style="background:rgba(245,166,35,0.06);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px;">👥 Social Validators (23%)</div>
+            <p style="font-size:12px;line-height:1.5;color:var(--text2);">Trust friends, influencers, and social proof over anonymous reviews. Use TikTok and Instagram first, then cross-reference on Yelp. Growing fastest among under-30s.</p>
+          </div>
+          <div style="background:rgba(200,16,46,0.06);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:700;color:var(--mars-red);margin-bottom:4px;">😰 Skeptics (17%)</div>
+            <p style="font-size:12px;line-height:1.5;color:var(--text2);">Believe most reviews are gamed. Actively distrust all platforms. Often cite Yelp's filtered reviews as suspicious rather than protective. Hardest to convert.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust Signal Analysis -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-label">Trust Signal Importance vs. Yelp Delivery (Gap Analysis)</div>
+      <div class="chart-wrap"><canvas id="c5_gap"></canvas></div>
+    </div>
+
+    <div class="verbatim-grid">
+      <div class="verbatim">"I actually trust Yelp reviews more than Google. On Google, every pizza place has 4.5 stars. On Yelp, a 4.0 actually means something because they filter out the garbage."<div class="v-meta">— Male, 36, Forensic Reader</div></div>
+      <div class="verbatim">"When I see 'not recommended reviews' on Yelp I get suspicious — like they're hiding good reviews from small businesses to sell ads. I know that's probably not true but the perception is real."<div class="v-meta">— Female, 44, Skeptic</div></div>
+      <div class="verbatim">"The reviews I trust most are the ones that mention specific dishes, specific servers, specific prices. Yelp has more of those than anywhere else. That's why I keep coming back."<div class="v-meta">— Female, 31, Forensic Reader</div></div>
+      <div class="verbatim">"I look at the 3-star reviews. That's where the honest people are. The 5-stars are friends of the owner and the 1-stars are people who had one bad night."<div class="v-meta">— Male, 42, Social Validator</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ADVANTAGE ═══ -->
+<section class="adv-section">
+  <div class="container">
+    <div class="s-label" style="color:var(--teal);">The Gather Advantage</div>
+    <div class="s-title">Why this is different</div>
+    <p class="s-desc">Traditional research forces a trade-off: qualitative depth or quantitative scale. Gather eliminates that trade-off.</p>
+    <div class="adv-grid">
+      <div class="adv-card"><div class="adv-n">7 days</div><h4>Speed to Insight</h4><p>From kick-off to production-ready report. No 6-week timelines.</p></div>
+      <div class="adv-card"><div class="adv-n">10×</div><h4>Signal Density</h4><p>15–20 min adaptive dialogue per respondent. Qual depth at quant scale.</p></div>
+      <div class="adv-card"><div class="adv-n">n=300+</div><h4>Stat Confidence</h4><p>Segment-level findings with quantified theme frequencies.</p></div>
+      <div class="adv-card"><div class="adv-n">AI</div><h4>Adaptive Moderation</h4><p>Every follow-up is tailored. No two conversations are the same.</p></div>
+      <div class="adv-card"><div class="adv-n">📱</div><h4>Mobile-Native</h4><p>2–3× completion rates. Respondents engage on their own time.</p></div>
+      <div class="adv-card"><div class="adv-n">📊</div><h4>Ready to Present</h4><p>Interactive dashboards. No reformatting. Walk straight into the boardroom.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta">
+  <div class="container">
+    <div class="s-label">Next Steps</div>
+    <div class="s-title">Let's scope a pilot study for Yelp</div>
+    <p class="s-desc">We recommend starting with the Gen Z discovery study or the trust & authenticity deep dive — then expanding across the consumer marketing roadmap.</p>
+    <a href="mailto:jay@gatherhq.com" class="cta-btn">Let's Talk <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    <p style="font-size:13px;color:var(--text2);margin-top:16px;">Your contact: Jay Flaherty · <a href="mailto:jay@gatherhq.com" style="color:var(--teal);">jay@gatherhq.com</a></p>
+  </div>
+</section>
+
+<script>
+// ═══ CHART.JS DEFAULTS ═══
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#556377';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth = 8;
+Chart.defaults.plugins.legend.labels.padding = 16;
+Chart.defaults.elements.bar.borderRadius = 4;
+
+const COLORS = {
+  blue:'#003DA5', red:'#C8102E', teal:'#0ABAB5', gold:'#F5A623',
+  coral:'#FF6B6B', violet:'#7C5CFC', deep:'#0A1E33', text2:'#556377'
+};
+
+// ═══ STUDY 1: CONCEPT TESTING ═══
+new Chart(document.getElementById('c1_concept'), {
+  type: 'bar',
+  data: {
+    labels: ['Concept A\n"AI Concierge"', 'Concept B\n"Real-Time Intel"', 'Concept C\n"Yelp Plus"', 'Concept D\n"Group Planner"'],
+    datasets: [
+      {label:'Appeal', data:[76,73,49,68], backgroundColor:COLORS.blue},
+      {label:'Uniqueness', data:[71,69,32,74], backgroundColor:COLORS.teal},
+      {label:'Relevance', data:[68,77,55,63], backgroundColor:COLORS.gold},
+      {label:'Adoption Intent', data:[64,71,38,59], backgroundColor:COLORS.coral},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}},x:{ticks:{font:{size:11}}}},
+    plugins:{legend:{position:'bottom'}}
+  }
+});
+
+new Chart(document.getElementById('c1_intent'), {
+  type: 'bar',
+  data: {
+    labels: ['Definitely use','Probably use','Might use','Probably not','Definitely not'],
+    datasets: [
+      {label:'AI Concierge', data:[24,40,22,10,4], backgroundColor:COLORS.blue},
+      {label:'Real-Time Intel', data:[27,44,18,8,3], backgroundColor:COLORS.teal},
+      {label:'Group Planner', data:[18,41,24,12,5], backgroundColor:COLORS.gold},
+    ]
+  },
+  options: {
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    scales:{x:{stacked:false,ticks:{callback:v=>v+'%'}},y:{}},
+    plugins:{legend:{position:'bottom'}}
+  }
+});
+
+// ═══ STUDY 2: BRAND SENTIMENT ═══
+// Perceptual Map dots
+const platforms = [
+  {name:"Yelp", x:42, y:32, size:44, color:COLORS.blue},
+  {name:"Google Maps", x:72, y:58, size:48, color:COLORS.text2},
+  {name:"TripAdvisor", x:58, y:42, size:34, color:COLORS.gold},
+  {name:"The Infatuation", x:28, y:22, size:28, color:COLORS.coral},
+  {name:"OpenTable", x:55, y:35, size:30, color:COLORS.teal},
+  {name:"Resy", x:32, y:28, size:26, color:COLORS.violet},
+  {name:"Apple Maps", x:78, y:68, size:32, color:COLORS.text2},
+];
+const map = document.getElementById('percMap');
+platforms.forEach(b => {
+  const dot = document.createElement('div');
+  dot.className = 'pm-dot';
+  dot.style.cssText = `width:${b.size}px;height:${b.size}px;background:${b.color};left:calc(${b.x}% - ${b.size/2}px);top:calc(${b.y}% - ${b.size/2}px);`;
+  dot.innerHTML = `<span class="pm-dot-label">${b.name}</span>`;
+  map.appendChild(dot);
+});
+
+new Chart(document.getElementById('c2_emotion'), {
+  type: 'radar',
+  data: {
+    labels: ['Trust', 'Discovery', 'Convenience', 'Excitement', 'Community', 'Reliability'],
+    datasets: [
+      {label:"Yelp", data:[78,72,58,45,68,82], borderColor:COLORS.blue, backgroundColor:'rgba(0,61,165,0.08)', pointBackgroundColor:COLORS.blue},
+      {label:"Google Maps", data:[62,55,92,32,28,88], borderColor:COLORS.teal, backgroundColor:'rgba(10,186,181,0.08)', pointBackgroundColor:COLORS.teal},
+      {label:"TikTok (Local)", data:[34,88,44,86,72,26], borderColor:COLORS.coral, backgroundColor:'rgba(255,107,107,0.08)', pointBackgroundColor:COLORS.coral},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales:{r:{beginAtZero:true,max:100,ticks:{display:false},grid:{color:'rgba(0,0,0,0.05)'},pointLabels:{font:{size:11,weight:'600'}}}},
+    plugins:{legend:{position:'bottom'}}
+  }
+});
+
+new Chart(document.getElementById('c2_trend'), {
+  type: 'line',
+  data: {
+    labels: ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','Q1 2025'],
+    datasets: [
+      {label:"Yelp", data:[100,98,97,99,101], borderColor:COLORS.blue, backgroundColor:COLORS.blue, tension:0.3, pointRadius:4},
+      {label:"Google Maps", data:[100,102,105,107,110], borderColor:COLORS.teal, backgroundColor:COLORS.teal, tension:0.3, pointRadius:4},
+      {label:"TikTok (Local)", data:[100,108,114,121,128], borderColor:COLORS.coral, backgroundColor:COLORS.coral, tension:0.3, pointRadius:4},
+      {label:"TripAdvisor", data:[100,97,94,91,88], borderColor:COLORS.gold, backgroundColor:COLORS.gold, tension:0.3, pointRadius:4},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales:{y:{min:82,max:135,ticks:{callback:v=>v}},x:{}},
+    plugins:{legend:{position:'bottom'}}
+  }
+});
+
+// ═══ STUDY 3: OCCASION HEATMAP ═══
+const heatData = {
+  rows: ['Quick lunch spot','Date night restaurant','Home services','Weekend brunch','Travel planning','Late-night eats','New neighborhood','Coffee / work spot'],
+  cols: ['Yelp','Google','TikTok','Insta','OpenTable','Word of Mouth','Other'],
+  vals: [
+    [38,72,12,8,6,42,10],
+    [52,44,28,35,62,48,8],
+    [68,55,5,3,4,58,18],
+    [45,52,32,38,42,55,12],
+    [34,48,42,28,15,38,22],
+    [28,68,35,18,8,42,15],
+    [32,45,55,52,12,62,14],
+    [22,78,18,24,4,35,8],
+  ]
+};
+const ht = document.getElementById('heatmap');
+let thead = '<tr><th></th>';
+heatData.cols.forEach(c => thead += `<th>${c}</th>`);
+thead += '</tr>';
+let tbody = '';
+heatData.rows.forEach((r,i) => {
+  tbody += `<tr><td>${r}</td>`;
+  heatData.vals[i].forEach(v => {
+    const alpha = Math.max(0.15, v/100);
+    const bg = v > 60 ? `rgba(200,16,46,${alpha})` : v > 38 ? `rgba(245,166,35,${alpha})` : `rgba(10,186,181,${alpha})`;
+    tbody += `<td style="background:${bg};">${v}%</td>`;
+  });
+  tbody += '</tr>';
+});
+ht.innerHTML = thead + tbody;
+
+new Chart(document.getElementById('c3_demand'), {
+  type: 'bar',
+  data: {
+    labels: ['Quick Lunch\nSpot','Date Night\nRestaurant','Weekend\nBrunch','Home\nServices','New Area\nExplore','Travel\nPlanning','Late-Night\nEats','Coffee /\nWork Spot'],
+    datasets: [{
+      data: [84,76,71,68,62,58,52,47],
+      backgroundColor: [COLORS.blue, COLORS.red, COLORS.teal, COLORS.violet, COLORS.gold, COLORS.coral, '#8B9DAF', '#8B9DAF'],
+    }]
+  },
+  options: {
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    scales:{x:{beginAtZero:true,ticks:{callback:v=>v+'%'}},y:{ticks:{font:{size:11}}}},
+    plugins:{legend:{display:false}}
+  }
+});
+
+// ═══ STUDY 4: GEN Z ═══
+new Chart(document.getElementById('c4_discovery'), {
+  type: 'doughnut',
+  data: {
+    labels: ['TikTok','Instagram','Google Maps','Friends/Word of Mouth','Yelp','YouTube','Other'],
+    datasets: [{
+      data: [31,22,21,12,8,4,2],
+      backgroundColor: [COLORS.deep, COLORS.coral, COLORS.teal, COLORS.gold, COLORS.red, COLORS.violet, '#ccc'],
+      borderWidth: 2, borderColor: '#fff',
+    }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    cutout:'55%',
+    plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}
+  }
+});
+
+new Chart(document.getElementById('c4_trust'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {label:'Google Maps', data:[{x:88,y:71}], backgroundColor:COLORS.teal, pointRadius:16},
+      {label:'TikTok', data:[{x:82,y:42}], backgroundColor:COLORS.deep, pointRadius:14},
+      {label:'Instagram', data:[{x:74,y:48}], backgroundColor:COLORS.coral, pointRadius:13},
+      {label:'Yelp', data:[{x:38,y:76}], backgroundColor:COLORS.blue, pointRadius:14},
+      {label:'Friends', data:[{x:56,y:84}], backgroundColor:COLORS.gold, pointRadius:12},
+      {label:'TripAdvisor', data:[{x:22,y:58}], backgroundColor:COLORS.text2, pointRadius:10},
+      {label:'Resy/OpenTable', data:[{x:28,y:62}], backgroundColor:COLORS.violet, pointRadius:10},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales:{
+      x:{title:{display:true,text:'Usage Frequency (Gen Z) →',font:{weight:'600'}},min:10,max:100},
+      y:{title:{display:true,text:'Trust Level →',font:{weight:'600'}},min:30,max:95}
+    },
+    plugins:{
+      legend:{position:'bottom',labels:{font:{size:10},padding:10}},
+      tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: Usage ${ctx.parsed.x}, Trust ${ctx.parsed.y}`}}
+    }
+  }
+});
+
+// ═══ STUDY 5: REVIEW TRUST ═══
+new Chart(document.getElementById('c5_trust'), {
+  type: 'bar',
+  data: {
+    labels: ["Yelp","Google Reviews","Amazon Reviews","TripAdvisor","Facebook Recs","Angi / HomeAdvisor","Nextdoor","Apple Maps"],
+    datasets: [{
+      label:'Trust Index',
+      data: [79,68,64,62,48,57,71,42],
+      backgroundColor: [COLORS.blue, COLORS.text2, COLORS.text2, COLORS.text2, COLORS.text2, COLORS.text2, COLORS.text2, COLORS.text2],
+    }]
+  },
+  options: {
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    scales:{x:{beginAtZero:true,max:100},y:{ticks:{font:{size:11}}}},
+    plugins:{legend:{display:false}}
+  }
+});
+
+new Chart(document.getElementById('c5_gap'), {
+  type: 'bar',
+  data: {
+    labels: ['Review\nAuthenticity','Photo\nRecency','Reviewer\nCredibility','Response\nfrom Owner','Verified\nPurchase','Review\nDetail','Filter\nTransparency'],
+    datasets: [
+      {label:'Importance to Consumers', data:[92,84,81,73,78,76,69], backgroundColor:COLORS.blue},
+      {label:'Yelp Perceived Delivery', data:[74,62,68,58,41,82,38], backgroundColor:COLORS.teal},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}},x:{ticks:{font:{size:10}}}},
+    plugins:{legend:{position:'bottom'}}
+  }
+});
+</script>
+</body>
+</html>
